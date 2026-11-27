@@ -1,0 +1,30 @@
+$ npm run migration:revert
+3 migrations are already loaded in the database.
+AddWarranty1795773484439 is the last executed migration. It was executed on Fri Nov 27 2026 10:58:04 GMT+0100 (Central European Standard Time).
+Now reverting it...
+Migration AddWarranty1795773484439 has been reverted successfully.
+$ npm run migration:revert
+2 migrations are already loaded in the database.
+AddFeatures1795773442262 is the last executed migration. It was executed on Fri Nov 27 2026 10:57:22 GMT+0100 (Central European Standard Time).
+Now reverting it...
+Migration AddFeatures1795773442262 has been reverted successfully.
+$ npm run migration:revert
+1 migrations are already loaded in the database.
+CreateRelations1795773372270 is the last executed migration. It was executed on Fri Nov 27 2026 10:56:12 GMT+0100 (Central European Standard Time).
+Now reverting it...
+Migration CreateRelations1795773372270 has been reverted successfully.
+$ npm run migration:show
+[ ] CreateRelations1795773372270
+[ ] AddFeatures1795773442262
+[ ] AddWarranty1795773484439
+$ npm run migration:run
+0 migrations are already loaded in the database.
+3 migrations were found in the source code.
+3 migrations are new migrations must be executed.
+Migration CreateRelations1795773372270 has been executed successfully.
+Migration AddFeatures1795773442262 has been executed successfully.
+Migration AddWarranty1795773484439 has been executed successfully.
+$ npm run migration:show
+[X] 6 CreateRelations1795773372270
+[X] 7 AddFeatures1795773442262
+[X] 8 AddWarranty1795773484439

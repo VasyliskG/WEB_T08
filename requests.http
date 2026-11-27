@@ -1,0 +1,198 @@
+@host = http://localhost:3000
+
+# Перед запуском:
+#   docker compose up -d
+#   npm run migration:run
+#   npm run start:dev
+# Запити виконуються по черзі: id беруться з відповідей іменованих запитів (# @name).
+
+########## РІВЕНЬ 1: зв'язок M:1 / 1:M (Brand -> Gadget) ##########
+
+### 1. Список гаджетів (з брендами та фічами)
+# @name list
+GET {{host}}/gadgets?search=Флагман
+
+@gadgetId = {{list.response.body.data[0].id}}
+
+### 2. Гаджет з вкладеним брендом (findOne + relations: { brand: true })
+GET {{host}}/gadgets/{{gadgetId}}
+
+### 3. Створити бренд
+# @name brand
+POST {{host}}/brands
+Content-Type: application/json
+
+{
+  "name": "NordTech",
+  "country": "Finland"
+}
+
+@brandId = {{brand.response.body.id}}
+
+### 4. Створити гаджет з brandId та фічами (cascade: true створить нові фічі)
+# @name created
+POST {{host}}/gadgets
+Content-Type: application/json
+
+{
+  "title": "Планшет Tab S9",
+  "price": 32999.99,
+  "cpu": "Snapdragon 8 Gen 2",
+  "ramGb": 12,
+  "stock": 6,
+  "brandId": "{{brandId}}",
+  "features": ["5G", "AMOLED", "Stylus"]
+}
+
+@createdId = {{created.response.body.id}}
+
+### 5. Бренд зі списком гаджетів (зворотний бік 1:M)
+GET {{host}}/brands/{{brandId}}
+
+### 6. Усі бренди
+GET {{host}}/brands
+
+########## РІВЕНЬ 2: Many-to-Many + QueryBuilder ##########
+
+### 7. Фільтр за назвою фічі (регістр не важливий)
+GET {{host}}/gadgets?feature=5G
+
+### 8. Фільтр за фічею + брендом (innerJoinAndSelect)
+GET {{host}}/gadgets?feature=OLED 120Hz&brand=TechCorp
+
+### 9. Фільтр за брендом + сортування
+GET {{host}}/gadgets?brand=TechCorp&sortBy=price&order=ASC
+
+### 10. Усі фічі (зі зворотним боком M:N)
+GET {{host}}/features
+
+### 11. Оновити список фіч гаджета (заміна рядків у gadget_features)
+PATCH {{host}}/gadgets/{{createdId}}
+Content-Type: application/json
+
+{
+  "features": ["5G", "Wi-Fi 7"]
+}
+
+### 12. Дублікат бренду -> 409 Conflict (UNIQUE)
+POST {{host}}/brands
+Content-Type: application/json
+
+{
+  "name": "TechCorp"
+}
+
+########## РІВЕНЬ 3: One-to-One, транзакції, агрегат ##########
+
+### 13. Повний агрегат: brand (M:1) + features (M:N) + warranty (1:1)
+GET {{host}}/gadgets/{{gadgetId}}/full
+
+### 14. Транзакційне створення агрегата -> 201
+# @name tx
+POST {{host}}/gadgets/transactional
+Content-Type: application/json
+
+{
+  "title": "Смарт-годинник Watch 7",
+  "price": 11499.5,
+  "stock": 15,
+  "brand": "WristTech",
+  "features": ["NFC", "GPS", "AMOLED"],
+  "warranty": {
+    "durationMonths": 12,
+    "conditions": "Гарантія виробника, ремонт в авторизованому СЦ"
+  }
+}
+
+@txId = {{tx.response.body.id}}
+
+### 15. ROLLBACK: від'ємна ціна -> 400, у БД нічого не записано
+POST {{host}}/gadgets/transactional
+Content-Type: application/json
+
+{
+  "title": "Тестовий пристрій",
+  "price": -100,
+  "brand": "GhostBrand",
+  "features": ["NFC", "Ghost Feature"]
+}
+
+### 16. ROLLBACK: штучний збій після збереження гарантії -> 500
+POST {{host}}/gadgets/transactional
+Content-Type: application/json
+
+{
+  "title": "Тестовий пристрій 2",
+  "price": 100,
+  "brand": "GhostBrand",
+  "features": ["Ghost Feature"],
+  "warranty": { "durationMonths": 6, "conditions": "—" },
+  "simulateFailure": true
+}
+
+### 17. Перевірка: GhostBrand / Ghost Feature відсутні
+GET {{host}}/features
+
+### 18. Повна заміна агрегата в транзакції (PUT)
+PUT {{host}}/gadgets/{{txId}}/transactional
+Content-Type: application/json
+
+{
+  "title": "Смарт-годинник Watch 7 Pro",
+  "price": 13999,
+  "stock": 10,
+  "brand": "TechCorp",
+  "features": ["GPS", "5G"],
+  "warranty": { "durationMonths": 24, "conditions": "Розширена гарантія" }
+}
+
+### 19. Невдала заміна (від'ємна ціна) — дані з кроку 18 не змінились
+PUT {{host}}/gadgets/{{txId}}/transactional
+Content-Type: application/json
+
+{
+  "title": "Зламаний запис",
+  "price": -1
+}
+
+### 20. Перевірка агрегата після невдалої заміни
+GET {{host}}/gadgets/{{txId}}/full
+
+### 21. Помилки валідації вкладеного DTO гарантії -> 400
+POST {{host}}/gadgets/transactional
+Content-Type: application/json
+
+{
+  "title": "Ab",
+  "price": "free",
+  "warranty": { "durationMonths": 99 }
+}
+
+########## Каскадне видалення ##########
+
+### 22. Фізичне видалення: warranty та gadget_features видаляються ON DELETE CASCADE
+DELETE {{host}}/gadgets/{{txId}}/permanent
+
+### 23. Видалення бренду: у гаджетів brand_id -> NULL (ON DELETE SET NULL)
+DELETE {{host}}/brands/{{brandId}}
+
+### 24. Гаджет залишився, brand = null
+GET {{host}}/gadgets/{{createdId}}
+
+########## З попередньої роботи ##########
+
+### 25. Soft delete -> 204
+DELETE {{host}}/gadgets/{{createdId}}
+
+### 26. Відновлення
+PATCH {{host}}/gadgets/{{createdId}}/restore
+
+### 27. Замовлення (stock зменшується)
+POST {{host}}/orders
+Content-Type: application/json
+
+{
+  "productId": "{{gadgetId}}",
+  "quantity": 1,
+  "customerEmail": "student@college.edu"
+}

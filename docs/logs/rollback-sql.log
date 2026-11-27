@@ -1,0 +1,9 @@
+query: START TRANSACTION
+query: INSERT INTO "brands"("id", "name", "country", "createdAt") VALUES (DEFAULT, $1, DEFAULT, DEFAULT) RETURNING "id", "createdAt" -- PARAMETERS: ["GhostBrand"]
+query: INSERT INTO "gadgets"("id", "title", "slug", "price", "cpu", "ramGb", "isAvailable", "stock", "description", "brand_id", "createdAt", "updatedAt", "deletedAt") VALUES (DEFAULT, $1, $2, $3, $4, $5, $6, $7, $8, $9, DEFAULT, D
+query: INSERT INTO "features"("id", "name") VALUES (DEFAULT, $1) RETURNING "id" -- PARAMETERS: ["Ghost Feature"]
+query: INSERT INTO "gadget_features"("gadget_id", "feature_id") VALUES ($1, $2), ($3, $4) -- PARAMETERS: ["78ebbeb4-c92b-4059-a469-863250ad797d","dd077bd7-d7de-453c-af4c-4fea8d0aa9d5","78ebbeb4-c92b-4059-a469-863250ad797d","9088d5
+[Nest] 56694  - 11/27/2026, 11:05:02 AM     LOG [GadgetsService] [TX] Збережено гаджет 78ebbeb4-c92b-4059-a469-863250ad797d та 2 фіч(і)
+[Nest] 56694  - 11/27/2026, 11:05:02 AM    WARN [GadgetsService] [TX] Від'ємна ціна — виконується ROLLBACK
+query: ROLLBACK
+[Nest] 56694  - 11/27/2026, 11:05:02 AM     LOG [HTTP] POST /gadgets/transactional 400 +31ms [::1]

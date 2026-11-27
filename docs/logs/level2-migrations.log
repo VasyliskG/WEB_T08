@@ -1,0 +1,98 @@
+$ npm run migration:run
+query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+1 migrations are already loaded in the database.
+2 migrations were found in the source code.
+CreateRelations1795773372270 is the last executed migration. It was executed on Fri Nov 27 2026 10:56:12 GMT+0100 (Central European Standard Time).
+1 migrations are new migrations must be executed.
+query: START TRANSACTION
+query: CREATE TABLE "features" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "name" character varying(80) NOT NULL, CONSTRAINT "UQ_bcc3a344ae156a9fba128e1cb4d" UNIQUE ("name"), CONSTRAINT "PK_5c1e336df2f4a7051e5bf08a941" PRIMARY KEY ("id"))
+query: CREATE TABLE "gadget_features" ("gadget_id" uuid NOT NULL, "feature_id" uuid NOT NULL, CONSTRAINT "PK_4791e488b3e5d4929f2611880df" PRIMARY KEY ("gadget_id", "feature_id"))
+query: CREATE INDEX "IDX_e630f4d68ab66bcf30a8685b43" ON "gadget_features"  ("gadget_id") 
+query: CREATE INDEX "IDX_9f45ff839b1ee871909ee7fd99" ON "gadget_features"  ("feature_id") 
+query: ALTER TABLE "gadget_features" ADD CONSTRAINT "FK_e630f4d68ab66bcf30a8685b435" FOREIGN KEY ("gadget_id") REFERENCES "gadgets"("id") ON DELETE CASCADE ON UPDATE CASCADE
+query: ALTER TABLE "gadget_features" ADD CONSTRAINT "FK_9f45ff839b1ee871909ee7fd99f" FOREIGN KEY ("feature_id") REFERENCES "features"("id") ON DELETE CASCADE ON UPDATE CASCADE
+query: INSERT INTO "migrations"("timestamp", "name") VALUES ($1, $2) -- PARAMETERS: [1795773442262,"AddFeatures1795773442262"]
+Migration AddFeatures1795773442262 has been executed successfully.
+query: COMMIT
+
+              List of relations
+ Schema |      Name       | Type  |   Owner   
+--------+-----------------+-------+-----------
+ public | brands          | table | nest_user
+ public | features        | table | nest_user
+ public | gadget_features | table | nest_user
+ public | gadgets         | table | nest_user
+ public | migrations      | table | nest_user
+ public | orders          | table | nest_user
+(6 rows)
+
+ id |             name             
+----+------------------------------
+  1 | CreateRelations1795773372270
+  2 | AddFeatures1795773442262
+(2 rows)
+
+$ npm run migration:revert
+query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+2 migrations are already loaded in the database.
+AddFeatures1795773442262 is the last executed migration. It was executed on Fri Nov 27 2026 10:57:22 GMT+0100 (Central European Standard Time).
+Now reverting it...
+query: START TRANSACTION
+query: ALTER TABLE "gadget_features" DROP CONSTRAINT "FK_9f45ff839b1ee871909ee7fd99f"
+query: ALTER TABLE "gadget_features" DROP CONSTRAINT "FK_e630f4d68ab66bcf30a8685b435"
+query: DROP INDEX "public"."IDX_9f45ff839b1ee871909ee7fd99"
+query: DROP INDEX "public"."IDX_e630f4d68ab66bcf30a8685b43"
+query: DROP TABLE "gadget_features"
+query: DROP TABLE "features"
+query: DELETE FROM "migrations" WHERE "timestamp" = $1 AND "name" = $2 -- PARAMETERS: [1795773442262,"AddFeatures1795773442262"]
+Migration AddFeatures1795773442262 has been reverted successfully.
+query: COMMIT
+
+            List of relations
+ Schema |    Name    | Type  |   Owner   
+--------+------------+-------+-----------
+ public | brands     | table | nest_user
+ public | gadgets    | table | nest_user
+ public | migrations | table | nest_user
+ public | orders     | table | nest_user
+(4 rows)
+
+ id |             name             
+----+------------------------------
+  1 | CreateRelations1795773372270
+(1 row)
+
+$ npm run migration:run
+query: CREATE EXTENSION IF NOT EXISTS "uuid-ossp"
+1 migrations are already loaded in the database.
+2 migrations were found in the source code.
+CreateRelations1795773372270 is the last executed migration. It was executed on Fri Nov 27 2026 10:56:12 GMT+0100 (Central European Standard Time).
+1 migrations are new migrations must be executed.
+query: START TRANSACTION
+query: CREATE TABLE "features" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "name" character varying(80) NOT NULL, CONSTRAINT "UQ_bcc3a344ae156a9fba128e1cb4d" UNIQUE ("name"), CONSTRAINT "PK_5c1e336df2f4a7051e5bf08a941" PRIMARY KEY ("id"))
+query: CREATE TABLE "gadget_features" ("gadget_id" uuid NOT NULL, "feature_id" uuid NOT NULL, CONSTRAINT "PK_4791e488b3e5d4929f2611880df" PRIMARY KEY ("gadget_id", "feature_id"))
+query: CREATE INDEX "IDX_e630f4d68ab66bcf30a8685b43" ON "gadget_features"  ("gadget_id") 
+query: CREATE INDEX "IDX_9f45ff839b1ee871909ee7fd99" ON "gadget_features"  ("feature_id") 
+query: ALTER TABLE "gadget_features" ADD CONSTRAINT "FK_e630f4d68ab66bcf30a8685b435" FOREIGN KEY ("gadget_id") REFERENCES "gadgets"("id") ON DELETE CASCADE ON UPDATE CASCADE
+query: ALTER TABLE "gadget_features" ADD CONSTRAINT "FK_9f45ff839b1ee871909ee7fd99f" FOREIGN KEY ("feature_id") REFERENCES "features"("id") ON DELETE CASCADE ON UPDATE CASCADE
+query: INSERT INTO "migrations"("timestamp", "name") VALUES ($1, $2) -- PARAMETERS: [1795773442262,"AddFeatures1795773442262"]
+Migration AddFeatures1795773442262 has been executed successfully.
+query: COMMIT
+
+              List of relations
+ Schema |      Name       | Type  |   Owner   
+--------+-----------------+-------+-----------
+ public | brands          | table | nest_user
+ public | features        | table | nest_user
+ public | gadget_features | table | nest_user
+ public | gadgets         | table | nest_user
+ public | migrations      | table | nest_user
+ public | orders          | table | nest_user
+(6 rows)
+
+ id |             name             
+----+------------------------------
+  1 | CreateRelations1795773372270
+  3 | AddFeatures1795773442262
+(2 rows)
+
